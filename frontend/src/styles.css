@@ -1,0 +1,177 @@
+/* Core design tokens from requested color palette */
+:root {
+  --bg: #fafafa;
+  --muted: #b4b4b4;
+  --primary: #1492d7;
+  --ink: #1b3a4b;
+  --card: #ffffff;
+}
+
+/* Global layout reset and typography */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Main app shell */
+.app-shell {
+  min-height: 100vh;
+}
+
+/* Top ticker bar emulates investing app market tape */
+.ticker-bar {
+  background: var(--ink);
+  color: var(--bg);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 10px 0;
+  border-bottom: 3px solid var(--primary);
+}
+
+.ticker-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: ticker 30s linear infinite;
+  font-weight: 600;
+}
+
+@keyframes ticker {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Two-column dashboard layout */
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: calc(100vh - 47px);
+}
+
+/* Sidebar navigation */
+.sidebar {
+  background: #fff;
+  border-right: 1px solid #e6e6e6;
+  padding: 24px;
+}
+
+.sidebar h1 {
+  margin: 0;
+  color: var(--ink);
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: 0.9rem;
+}
+
+.role-switcher {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.role-switcher button {
+  border: 1px solid var(--muted);
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.role-switcher button.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 10px;
+}
+
+.sidebar a {
+  color: var(--ink);
+  text-decoration: none;
+  padding: 8px 6px;
+  border-radius: 8px;
+}
+
+.sidebar a:hover {
+  background: #eef8fd;
+}
+
+/* Main content area */
+.content {
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.metric-card,
+.panel {
+  background: var(--card);
+  border: 1px solid #e7e7e7;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.metric-card p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.metric-card h3 {
+  margin: 8px 0;
+  font-size: 1.45rem;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.search {
+  width: 100%;
+  border: 1px solid #dcdcdc;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Responsive behavior for tablets/mobile */
+@media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+  }
+
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
