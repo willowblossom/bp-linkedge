@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Don't Click the Red Button — Next Level</title>
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --text: #f5f5f5;
+      --button: #c40000;
+      --button-hover: #e10000;
+      --accent: #7d1111;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: Inter, Arial, sans-serif;
+      background: radial-gradient(circle at center, #151515 0%, var(--bg) 62%);
+      color: var(--text);
+      transition: background 0.3s ease, transform 0.08s ease, filter 0.18s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.02) 0,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      opacity: 0.3;
+      z-index: 1;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -10%;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 45%, rgba(0, 0, 0, 0.65) 100%);
+      z-index: 2;
+    }
+
+    #container {
+      position: absolute;
+      top: 24px;
+      width: 100%;
+      text-align: center;
+      z-index: 50;
+      pointer-events: none;
+      padding: 0 18px;
+    }
+
+    #text {
+      font-size: 24px;
+      min-height: 36px;
+      line-height: 1.35;
+      text-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    #subtext {
+      margin-top: 8px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      opacity: 0.72;
+      text-transform: uppercase;
+    }
+
+    .button {
+      position: absolute;
+      background: var(--button);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 20px 42px;
+      font-size: 22px;
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition:
+        left 0.9s linear,
+        top 0.9s linear,
+        filter 0.12s ease,
+        box-shadow 0.12s ease,
+        transform 0.12s ease,
+        opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .button:hover {
+      background: var(--button-hover);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 26px rgba(225, 0, 0, 0.28);
+    }
+
+    .button.shrink-center { transform: translate(-50%, -50%) scale(0.92) !important; }
+    .button.shrink-free { transform: scale(0.92) !important; }
+
+    #mainButton {
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+    }
+
+    .glitch { animation: glitch 0.18s linear 4; }
+    @keyframes glitch {
+      0% { transform: translate(0,0); }
+      25% { transform: translate(-4px,2px); }
+      50% { transform: translate(4px,-2px); }
+      75% { transform: translate(-2px,-1px); }
+      100% { transform: translate(0,0); }
+    }
+
+    .pulse-red { animation: pulseRed 0.8s ease-in-out infinite alternate; }
+    @keyframes pulseRed {
+      from { text-shadow: 0 0 8px rgba(255,0,0,0.2); }
+      to { text-shadow: 0 0 22px rgba(255,0,0,0.75); }
+    }
+
+    .dim { filter: brightness(0.75) contrast(1.05); }
+
+    #meterWrap {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      width: 220px;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #meterLabel {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      opacity: 0.75;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    #meter {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #meter > div {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3a3a3a, #ff2f2f);
+      transition: width 0.2s ease;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+    }
+
+    .panel {
+      width: min(560px, 92vw);
+      background: #111;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+
+    .panel h3 { margin: 0 0 10px; font-size: 16px; }
+    .panel p { margin: 0 0 14px; opacity: 0.84; line-height: 1.4; }
+
+    .row { display: flex; gap: 10px; justify-content: flex-end; }
+    .panel button {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #191919;
+      color: white;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .whisper {
+      position: fixed;
+      font-size: 12px;
+      opacity: 0;
+      color: rgba(255,255,255,0.78);
+      z-index: 70;
+      pointer-events: none;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      animation: floatFade 2.2s ease forwards;
+    }
+
+    @keyframes floatFade {
+      0% { opacity: 0; transform: translateY(8px); }
+      15% { opacity: 0.95; }
+      100% { opacity: 0; transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="text">Do NOT click the red button.</div>
+    <div id="subtext"></div>
+  </div>
+
+  <div id="meterWrap">
+    <div id="meterLabel">Behavior confidence</div>
+    <div id="meter"><div></div></div>
+  </div>
+
+  <button id="mainButton" class="button">Don't Click Me</button>
+
+  <script>
+    const STORAGE_KEY = "red_button_psych_v3";
+
+    const text = document.getElementById("text");
+    const subtext = document.getElementById("subtext");
+    const container = document.getElementById("container");
+    const meterWrap = document.getElementById("meterWrap");
+    const meterFill = document.querySelector("#meter > div");
+    let mainButton = document.getElementById("mainButton");
+
+    let phase = "boot";
+    let clicks = 0;
+    let movingInterval = null;
+    let silenceTimer = null;
+    let fakeButtonsSpawned = false;
+    let interruptionShown = false;
+
+    let hoverCount = 0;
+    let hoverStartTime = 0;
+    let lastClickTime = 0;
+    let hesitationSamples = [];
+    let clickIntervals = [];
+    let disobeyedCount = 0;
+    let obeyedCount = 0;
+    let totalWrongChoices = 0;
+    let instructionActive = false;
+    let instructionBroken = false;
+    let lastInstruction = null;
+
+    const behavior = {
+      impulsivity: 0,
+      persistence: 0,
+      compliance: 0,
+      curiosity: 0,
+      confidence: 0
+    };
+
+    function getSave() {
+      const fallback = {
+        visits: 0,
+        reloadStage: 0,
+        completedMain: false,
+        totalClicks: 0,
+        totalWrongChoices: 0,
+        totalObeyed: 0,
+        totalDisobeyed: 0,
+        longestHesitation: 0,
+        fastestClickGap: null,
+        profile: { impulsivity: 0, persistence: 0, compliance: 0, curiosity: 0 }
+      };
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState(patch) {
+      const next = { ...getSave(), ...patch };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    }
+
+    function say(msg, glitch = true) {
+      text.textContent = msg;
+      if (glitch) {
+        text.classList.remove("glitch");
+        void text.offsetWidth;
+        text.classList.add("glitch");
+      }
+    }
+
+    function setBodyBg(color) {
+      document.body.style.background = color;
+    }
+
+    function pressEffect(btn) {
+      if (!btn) return;
+      const centered = btn.dataset.centered === "true";
+      btn.classList.add(centered ? "shrink-center" : "shrink-free");
+      setTimeout(() => btn.classList.remove("shrink-center", "shrink-free"), 95);
+    }
+
+    function shakeScreen() {
+      document.body.style.transform = "translate(5px,-3px)";
+      setTimeout(() => (document.body.style.transform = "translate(-4px,2px)"), 35);
+      setTimeout(() => (document.body.style.transform = "translate(0,0)"), 70);
+    }
+
+    function overlaps(x, y, w, h, other) {
+      return !(x + w < other.x || x > other.x + other.w || y + h < other.y || y > other.y + other.h);
+    }
+
+    function removeByClass(c) {
+      document.querySelectorAll("." + c).forEach(el => el.remove());
+    }
+
+    function moveButtonSlow(btn) {
+      if (!btn || phase !== "main") return;
+      const x = Math.random() * Math.max(window.innerWidth - btn.offsetWidth, 0);
+      const y = Math.random() * Math.max(window.innerHeight - btn.offsetHeight, 0);
+      btn.style.left = x + "px";
+      btn.style.top = y + "px";
+      btn.style.transform = "none";
+      btn.dataset.centered = "false";
+    }
+
+    function avg(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+
+    function spawnWhisper(message) {
+      const w = document.createElement("div");
+      w.className = "whisper";
+      w.textContent = message;
+      w.style.left = Math.random() * (window.innerWidth - 180) + "px";
+      w.style.top = 120 + Math.random() * (window.innerHeight - 200) + "px";
+      document.body.appendChild(w);
+      setTimeout(() => w.remove(), 2400);
+    }
+
+    function updateMeter(delta = 0) {
+      behavior.confidence = Math.max(0, Math.min(100, behavior.confidence + delta));
+      meterFill.style.width = behavior.confidence + "%";
+    }
+
+    function resetSilenceWatcher() {
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => {
+        if (phase === "main") {
+          say("Silence is still a choice. You're resisting it.");
+          subtext.textContent = "inactivity noted";
+          spawnWhisper("waiting is still behavior");
+          updateMeter(4);
+        }
+      }, 5000);
+    }
+
+    function registerHover() {
+      hoverCount++;
+      hoverStartTime = Date.now();
+      behavior.curiosity += 1;
+      if (hoverCount === 2) say("You hover first. Then you decide.");
+      if (hoverCount === 4) say("You like the edge more than the center.");
+      resetSilenceWatcher();
+    }
+
+    function registerHesitation() {
+      if (!hoverStartTime) return;
+      const h = Date.now() - hoverStartTime;
+      hesitationSamples.push(h);
+      const save = getSave();
+      if (!save.longestHesitation || h > save.longestHesitation) saveState({ longestHesitation: h });
+      if (h < 260) behavior.impulsivity += 2;
+      if (h > 1200) behavior.compliance += 1;
+    }
+
+    function registerClick() {
+      const now = Date.now();
+      if (lastClickTime) {
+        const gap = now - lastClickTime;
+        clickIntervals.push(gap);
+        behavior.persistence += 1;
+        if (gap < 350) behavior.impulsivity += 2;
+        const save = getSave();
+        if (save.fastestClickGap === null || gap < save.fastestClickGap) {
+          saveState({ fastestClickGap: gap });
+        }
+      }
+      lastClickTime = now;
+
+      const save = getSave();
+      saveState({ totalClicks: (save.totalClicks || 0) + 1 });
+      resetSilenceWatcher();
+
+      updateMeter(3);
+
+      if (instructionActive && lastInstruction === "wait") {
+        instructionBroken = true;
+      }
+    }
+
+    function attachPsychTracking(btn) {
+      btn.addEventListener("mouseenter", registerHover);
+    }
+
+    function dynamicRead() {
+      const avgGap = Math.round(avg(clickIntervals) || 0);
+      if (behavior.impulsivity > 7) return "Pattern: impulse-forward.";
+      if (behavior.persistence > 8) return "Pattern: completion-seeking.";
+      if (avgGap && avgGap < 550) return "Pattern: low-latency response.";
+      return "Pattern: controlled curiosity.";
+    }
+
+    function showInterruptionModal() {
+      interruptionShown = true;
+      const overlay = document.createElement("div");
+      overlay.className = "overlay";
+      overlay.innerHTML = `
+        <div class="panel">
+          <h3>Behavioral Calibration</h3>
+          <p>You can stop now. Or continue and allow deeper profiling.</p>
+          <div class="row">
+            <button data-a="stop">Stop Profiling</button>
+            <button data-a="continue">Continue</button>
+          </div>
+        </div>
+      `;
+
+      overlay.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const action = btn.dataset.a;
+        overlay.remove();
+
+        if (action === "stop") {
+          say("Interesting. You clicked the button labeled stop.");
+          subtext.textContent = "choice reframed";
+          behavior.curiosity += 2;
+          updateMeter(6);
+        } else {
+          say("Expected.");
+          subtext.textContent = "consent assumed";
+          updateMeter(8);
+        }
+
+        spawnWhisper(dynamicRead());
+      });
+
+      document.body.appendChild(overlay);
+    }
+
+    function spawnClones() {
+      removeByClass("fake-button");
+      const placed = [];
+      const realRect = {
+        x: mainButton.offsetLeft,
+        y: mainButton.offsetTop,
+        w: mainButton.offsetWidth,
+        h: mainButton.offsetHeight
+      };
+
+      for (let i = 0; i < 4; i++) {
+        const fake = document.createElement("button");
+        fake.className = "button fake-button";
+        fake.textContent = "Don't Click Me";
+        fake.dataset.centered = "false";
+        document.body.appendChild(fake);
+
+        const w = fake.offsetWidth;
+        const h = fake.offsetHeight;
+        let x = 0;
+        let y = 0;
+        let ok = false;
+        let tries = 0;
+
+        while (!ok && tries < 100) {
+          x = Math.random() * Math.max(window.innerWidth - w, 0);
+          y = Math.random() * Math.max(window.innerHeight - h, 0);
+          const hitReal = overlaps(x, y, w, h, realRect);
+          const hitFake = placed.some(p => overlaps(x, y, w, h, p));
+          if (!hitReal && !hitFake) ok = true;
+          tries++;
+        }
+
+        if (!ok) {
+          fake.remove();
+          continue;
+        }
+
+        fake.style.left = x + "px";
+        fake.style.top = y + "px";
+        attachPsychTracking(fake);
+
+        fake.addEventListener("click", () => {
+          if (phase !== "main") return;
+          registerHesitation();
+          registerClick();
+          pressEffect(fake);
+          totalWrongChoices++;
+          say(["Wrong.", "Nope.", "Still fake.", "That's a hope-click."][Math.floor(Math.random() * 4)]);
+          subtext.textContent = dynamicRead();
+          shakeScreen();
+        });
+
+        placed.push({ x, y, w, h });
+      }
+    }
+
+    function triggerBrokenPhase() {
+      phase = "broken";
+      removeByClass("fake-button");
+      if (mainButton?.isConnected) mainButton.remove();
+
+      setBodyBg("black");
+      say("You broke it.");
+      subtext.textContent = "system integrity: degraded";
+      text.style.color = "#ff6767";
+      text.classList.add("pulse-red");
+      shakeScreen();
+
+      setTimeout(() => say("Now it only reflects you."), 900);
+      setTimeout(() => spawnConfessionPanel(), 2100);
+    }
+
+    function spawnConfessionPanel() {
+      phase = "confession";
+      const overlay = document.createElement("div");
+      overlay.className = "overlay";
+      overlay.innerHTML = `
+        <div class="panel">
+          <h3>Last prompt</h3>
+          <p>Type: <strong>I JUST KEPT GOING</strong></p>
+          <input id="confInput" style="width:100%;background:#0e0e0e;border:1px solid rgba(255,255,255,.2);color:white;border-radius:8px;padding:10px 12px;" />
+          <div class="row" style="margin-top:10px;">
+            <button data-a="submit">Submit</button>
+          </div>
+        </div>
+      `;
+
+      overlay.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const input = overlay.querySelector("#confInput");
+        const value = (input.value || "").trim().toUpperCase();
+        if (value !== "I JUST KEPT GOING") {
+          say("Not yet.");
+          subtext.textContent = "truth mismatch";
+          shakeScreen();
+          updateMeter(5);
+          return;
+        }
+
+        overlay.remove();
+        goodEnding();
+      });
+
+      document.body.appendChild(overlay);
+    }
+
+    function goodEnding() {
+      phase = "final";
+      text.classList.remove("pulse-red");
+      text.style.color = "white";
+      setBodyBg("#02150a");
+      say("There you are.");
+      subtext.textContent = dynamicRead();
+
+      const save = getSave();
+      const prev = save.profile || {};
+      saveState({
+        completedMain: true,
+        reloadStage: 1,
+        totalWrongChoices: (save.totalWrongChoices || 0) + totalWrongChoices,
+        totalObeyed: (save.totalObeyed || 0) + obeyedCount,
+        totalDisobeyed: (save.totalDisobeyed || 0) + disobeyedCount,
+        profile: {
+          impulsivity: (prev.impulsivity || 0) + behavior.impulsivity,
+          persistence: (prev.persistence || 0) + behavior.persistence,
+          compliance: (prev.compliance || 0) + behavior.compliance,
+          curiosity: (prev.curiosity || 0) + behavior.curiosity
+        }
+      });
+
+      setTimeout(() => {
+        say("Refresh if you want to see what changed.");
+        subtext.textContent = "profile saved";
+      }, 1200);
+    }
+
+    function attachMainButtonLogic() {
+      mainButton.dataset.centered = "true";
+      attachPsychTracking(mainButton);
+
+      mainButton.addEventListener("click", () => {
+        if (phase !== "main") return;
+
+        registerHesitation();
+        registerClick();
+        pressEffect(mainButton);
+        clicks++;
+
+        if (clicks === 1) say("I said don't.");
+        else if (clicks === 2) say("You treat instructions like invitations.");
+        else if (clicks === 3) say("No hesitation now.");
+        else if (clicks === 4) say("Interaction over silence. Again.");
+        else if (clicks === 5) {
+          say("Good. Let's make this meaningful.");
+          setBodyBg("#2b0707");
+          showInterruptionModal();
+        }
+        else if (clicks === 6) {
+          say("Try catching it.");
+          moveButtonSlow(mainButton);
+        }
+        else if (clicks === 7) say("You wanted resistance.");
+        else if (clicks === 8) {
+          say("Still chasing it.");
+          if (!movingInterval) movingInterval = setInterval(() => moveButtonSlow(mainButton), 1650);
+        }
+        else if (clicks === 9) {
+          say("You don't want this to end. You want it to answer you.");
+          spawnWhisper(dynamicRead());
+        }
+        else if (clicks === 10) {
+          say("Which one is real?");
+          if (!fakeButtonsSpawned) {
+            fakeButtonsSpawned = true;
+            spawnClones();
+          }
+        }
+        else if (clicks === 12 && !interruptionShown) {
+          showInterruptionModal();
+        }
+        else if (clicks === 14) {
+          say("One more.");
+          subtext.textContent = "confidence high";
+        }
+        else if (clicks >= 15) {
+          clearInterval(movingInterval);
+          movingInterval = null;
+          triggerBrokenPhase();
+        }
+      });
+    }
+
+    function startMainLevel() {
+      phase = "main";
+      clicks = 0;
+      fakeButtonsSpawned = false;
+      interruptionShown = false;
+      hoverCount = 0;
+      hesitationSamples = [];
+      clickIntervals = [];
+
+      setBodyBg("radial-gradient(circle at center, #151515 0%, #0b0b0b 62%)");
+      document.body.classList.remove("dim");
+      text.classList.remove("pulse-red");
+      text.style.color = "white";
+      container.style.display = "block";
+      say("Do NOT click the red button.", false);
+      subtext.textContent = "session started";
+      meterWrap.style.opacity = "1";
+      updateMeter(-behavior.confidence);
+
+      if (!mainButton) {
+        mainButton = document.createElement("button");
+        mainButton.id = "mainButton";
+        mainButton.className = "button";
+        mainButton.textContent = "Don't Click Me";
+        mainButton.style.left = "50%";
+        mainButton.style.top = "55%";
+        mainButton.style.transform = "translate(-50%, -50%)";
+        mainButton.dataset.centered = "true";
+        document.body.appendChild(mainButton);
+      }
+
+      attachMainButtonLogic();
+      resetSilenceWatcher();
+    }
+
+    function startReloadLevel() {
+      phase = "reload";
+      if (mainButton?.isConnected) mainButton.remove();
+      removeByClass("fake-button");
+      removeByClass("overlay");
+
+      const save = getSave();
+      const p = save.profile || {};
+      setBodyBg("#050505");
+      document.body.classList.add("dim");
+      meterWrap.style.opacity = "1";
+      const confidence = Math.min(100, Math.round(((p.persistence || 0) + (p.curiosity || 0) + (save.totalClicks || 0) / 3)));
+      behavior.confidence = confidence;
+      meterFill.style.width = confidence + "%";
+
+      say(`Welcome back. Visit ${save.visits}.`);
+      subtext.textContent = `impulse ${p.impulsivity || 0} · persistence ${p.persistence || 0}`;
+      spawnWhisper("you came back");
+      setTimeout(() => say("You wanted a final answer. There isn't one."), 1100);
+      setTimeout(() => say("There is only your pattern."), 2400);
+    }
+
+    window.addEventListener("resize", () => {
+      if (phase === "main" && mainButton?.isConnected && mainButton.dataset.centered === "false") {
+        moveButtonSlow(mainButton);
+      }
+    });
+
+    (function init() {
+      const save = getSave();
+      const visits = (save.visits || 0) + 1;
+      saveState({ visits });
+
+      if ((save.reloadStage || 0) >= 1 || save.completedMain) startReloadLevel();
+      else startMainLevel();
+    })();
+  </script>
+</body>
+</html>
